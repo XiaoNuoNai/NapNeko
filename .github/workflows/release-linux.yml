@@ -1,0 +1,110 @@
+name: Release Linux Shell
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release tag (e.g. v4.18.43)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION="${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}"
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid version: $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "NAPCAT_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20.x
+
+      - name: Install dependencies
+        run: pnpm i
+
+      - name: Build WebUI
+        run: pnpm --filter napcat-webui-frontend run build
+
+      - name: Build Shell
+        run: pnpm run build:shell
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p release/NapCat.Shell
+          cp -a packages/napcat-shell/dist/. release/NapCat.Shell/
+          cd release/NapCat.Shell
+          npm pkg delete devDependencies
+          npm install --omit=dev
+          rm -f package-lock.json
+          cd ../..
+          (cd release && zip -qr NapCat.Shell.zip NapCat.Shell)
+          sha256sum release/NapCat.Shell.zip > release/NapCat.Shell.zip.sha256
+
+      - name: Generate release body
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          SHA256="$(cut -d ' ' -f 1 release/NapCat.Shell.zip.sha256)"
+          cat > release-body.md <<EOF
+          ## NapCat ${VERSION}
+
+          Linux Shell 通用包，内置 amd64 / arm64 原生模块，同一个包可直接用于两种架构。
+
+          ### 产物
+
+          - \`NapCat.Shell.zip\` — Linux Shell 版
+            - SHA256：\`${SHA256}\`
+
+          ### 构建信息
+
+          - 构建提交：\`${{ github.sha }}\`
+          - 构建方式：\`pnpm build:webui\` + \`pnpm build:shell\`，成品目录执行 \`npm install --omit=dev\`
+
+          ### 使用
+
+          需要配合 Linux QQ 使用。启动后 WebUI 默认随机密钥会输出到控制台，首次使用请查看日志。
+          EOF
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.version }}
+          name: NapCat ${{ steps.version.outputs.version }}
+          body_path: release-body.md
+          files: |
+            release/NapCat.Shell.zip
+            release/NapCat.Shell.zip.sha256
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false
