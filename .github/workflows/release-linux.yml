@@ -1,9 +1,7 @@
 name: Release Linux Shell
 
 on:
-  push:
-    tags:
-      - 'v*'
+  # 仅手动触发。常规发版走官方 release-tag.yml -> release-publish.yml 流程。
   workflow_dispatch:
     inputs:
       version:
@@ -15,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-linux-${{ github.ref }}
+  group: release-linux-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
@@ -30,7 +28,7 @@ jobs:
       - name: Resolve version
         id: version
         run: |
-          VERSION="${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}"
+          VERSION="${{ inputs.version }}"
           if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
             echo "Invalid version: $VERSION" >&2
             exit 1
