@@ -33,6 +33,8 @@ _Modern protocol-side framework implemented based on NTQQ._
 
 **首次使用**请务必查看如下文档看使用教程
 
+文档源码位于 [`docs/`](./docs)，使用 VitePress 构建；启用 GitHub Pages 后地址为 https://xiaonuonai.github.io/NapNeko/。
+
 > 项目非盈利，涉及 对接问题/基础问题/下层框架问题 请自行搜索解决，本项目社区不提供此类解答。
 
 ## Link
