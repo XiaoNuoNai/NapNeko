@@ -8,18 +8,21 @@ import { pipeline } from 'stream/promises';
 import { fileURLToPath } from 'url';
 import { LogWrapper } from '@/napcat-core/helper/log';
 
-const downloadOri = 'https://github.com/NapNeko/ffmpeg-build/releases/download/v1.0.0/ffmpeg-7.1.1-win64.zip';
-const urls = [
-  'https://j.1win.ggff.net/' + downloadOri,
-  'https://git.yylx.win/' + downloadOri,
-  'https://ghfile.geekertao.top/' + downloadOri,
-  'https://gh-proxy.net/' + downloadOri,
-  'https://ghm.078465.xyz/' + downloadOri,
-  'https://gitproxy.127731.xyz/' + downloadOri,
-  'https://jiashu.1win.eu.org/' + downloadOri,
-  'https://github.tbedu.top/' + downloadOri,
-  downloadOri,
-];
+// 上游 ffmpeg-build 仓库已不可用；如需自动下载，请设置 NAPCAT_FFMPEG_URL。
+const downloadOri = process.env['NAPCAT_FFMPEG_URL'] || '';
+const urls = downloadOri
+  ? [
+      'https://j.1win.ggff.net/' + downloadOri,
+      'https://git.yylx.win/' + downloadOri,
+      'https://ghfile.geekertao.top/' + downloadOri,
+      'https://gh-proxy.net/' + downloadOri,
+      'https://ghm.078465.xyz/' + downloadOri,
+      'https://gitproxy.127731.xyz/' + downloadOri,
+      'https://jiashu.1win.eu.org/' + downloadOri,
+      'https://github.tbedu.top/' + downloadOri,
+      downloadOri,
+    ]
+  : [];
 
 /**
  * 测试URL是否可用

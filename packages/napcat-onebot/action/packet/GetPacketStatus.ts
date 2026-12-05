@@ -9,7 +9,7 @@ export abstract class GetPacketStatusDepends<PT, RT> extends OneBotAction<PT, RT
     if (!this.core.apis.PacketApi.packetStatus) {
       return {
         valid: false,
-        message: 'packetBackend不可用，请参照文档 https://napneko.github.io/config/advanced 和启动日志检查packetBackend状态或进行配置！' +
+        message: 'packetBackend不可用，请参照文档 https://napneko.pages.dev/config/advanced 和启动日志检查packetBackend状态或进行配置！' +
           '错误堆栈信息：' + this.core.apis.PacketApi.clientLogStack,
       };
     }
@@ -24,7 +24,7 @@ export abstract class PacketSendAvailableDepends<PT, RT> extends OneBotAction<PT
     if (!this.core.apis.PacketApi.available) {
       return {
         valid: false,
-        message: 'packetBackend发包能力不可用，请参照文档 https://napneko.github.io/config/advanced 和启动日志检查packetBackend状态或进行配置！' +
+        message: 'packetBackend发包能力不可用，请参照文档 https://napneko.pages.dev/config/advanced 和启动日志检查packetBackend状态或进行配置！' +
           '错误堆栈信息：' + this.core.apis.PacketApi.clientLogStack,
       };
     }

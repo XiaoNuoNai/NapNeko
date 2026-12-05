@@ -20,9 +20,9 @@ const getPluginManager = (): OB11PluginMangerAdapter | null => {
 };
 
 // 插件商店源配置
-const PLUGIN_STORE_SOURCES = [
-  'https://raw.githubusercontent.com/NapNeko/napcat-plugin-index/main/plugins.v4.json',
-];
+// 上游 napcat-plugin-index 仓库已不可用；如需插件商店，请通过 NAPCAT_PLUGIN_INDEX_URL 指向自建索引。
+const pluginStoreIndexUrl = process.env['NAPCAT_PLUGIN_INDEX_URL'];
+const PLUGIN_STORE_SOURCES: string[] = pluginStoreIndexUrl ? [pluginStoreIndexUrl] : [];
 
 // 插件目录 - 使用 pathWrapper
 const getPluginsDir = () => webUiPathWrapper.pluginPath;
@@ -58,6 +58,10 @@ async function fetchPluginList (forceRefresh: boolean = false): Promise<PluginSt
   if (!forceRefresh && pluginListCache && (now - cacheTimestamp) < CACHE_TTL) {
     // console.log('Using cached plugin list');
     return pluginListCache;
+  }
+
+  if (PLUGIN_STORE_SOURCES.length === 0) {
+    return { version: '0', updateTime: new Date().toISOString(), plugins: [] };
   }
 
   const errors: string[] = [];

@@ -234,10 +234,6 @@ jobs:
         with:
           path: ./artifacts
 
-      - name: Download NapCat.Shell.Windows.OneKey.zip
-        run: |
-            curl -L -o NapCat.Shell.Windows.OneKey.zip https://github.com/NapNeko/NapCatResource/raw/main/NapCat.Shell.Windows.OneKey.zip
-
       - name: Zip Artifacts
         run: |
             cd artifacts
@@ -266,7 +262,6 @@ jobs:
             NapCat.Shell.Windows.Node.zip
             NapCat.Framework.zip
             NapCat.Shell.zip
-            NapCat.Shell.Windows.OneKey.zip
           draft: false
 
       - name: Setup pnpm
@@ -299,43 +294,3 @@ jobs:
           --header "Authorization: Bearer $APIFOX_TOKEN" \
           --header 'Content-Type: application/json' \
           --data-binary @apifox_payload.json
-
-      - name: Publish release hash
-        env:
-          GH_TOKEN: ${{ secrets.NAPCAT_BUILD }}
-        run: |
-          set -euo pipefail
-          VERSION="${{ inputs.version }}"
-          HASH_REPO="NapNeko/napcat-release-hash"
-
-          gh auth setup-git
-          gh repo clone "$HASH_REPO" hash-repo
-
-          node .github/scripts/publish-release-hash.mjs \
-            --version    "$VERSION" \
-            --shell      "./artifacts/NapCat.Shell/napcat.mjs" \
-            --framework  "./artifacts/NapCat.Framework/napcat.mjs" \
-            --file       "./hash-repo/release.json"
-
-          cd hash-repo
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add release.json
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "chore: update release hash for ${VERSION}"
-            git push origin HEAD:main || git push origin HEAD:master
-          fi
-
-      - name: Trigger downstream release workflows
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          echo "Triggering release-downstream workflow with tag_name=${VERSION}"
-          curl -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            https://api.github.com/repos/${{ github.repository }}/actions/workflows/release-downstream.yml/dispatches \
-            -d "{\"ref\":\"main\",\"inputs\":{\"tag_name\":\"${VERSION}\"}}"

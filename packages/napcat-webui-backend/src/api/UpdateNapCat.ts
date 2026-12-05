@@ -166,7 +166,7 @@ export const UpdateNapCatHandler: RequestHandler = async (req, res) => {
 
       // Action artifacts 通过 nightly.link 下载
       // 格式：https://nightly.link/{owner}/{repo}/actions/runs/{run_id}/{artifact_name}.zip
-      const baseUrl = `https://nightly.link/NapNeko/NapCatQQ/actions/runs/${runId}/${artifactName}.zip`;
+      const baseUrl = `https://nightly.link/XiaoNuoNai/NapNeko/actions/runs/${runId}/${artifactName}.zip`;
       actualVersion = targetTag;
 
       webUiLogger?.log(`[NapCat Update] Action artifact URL: ${baseUrl}`);
@@ -189,7 +189,7 @@ export const UpdateNapCatHandler: RequestHandler = async (req, res) => {
       // 处理标准 release 版本
       // 使用 mirror 模块获取 release 信息（不依赖 API）
       // 通过 assetNames 参数直接构建下载 URL，避免调用 GitHub API
-      const release = await getGitHubRelease('NapNeko', 'NapCatQQ', targetTag, {
+      const release = await getGitHubRelease('XiaoNuoNai', 'NapNeko', targetTag, {
         assetNames: [ReleaseName, 'NapCat.Framework.zip', 'NapCat.Shell.zip'],
         fetchChangelog: false, // 不需要 changelog，避免 API 调用
         mirror,

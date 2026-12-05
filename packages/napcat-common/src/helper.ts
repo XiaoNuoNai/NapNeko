@@ -250,7 +250,7 @@ export function parseAppidFromMajor (nodeMajor: string): string | undefined {
 // 使用 mirror 模块统一管理镜像
 
 export async function getAllTags (mirror?: string): Promise<{ tags: string[], mirror: string; }> {
-  return getAllTagsFromMirror('NapNeko', 'NapCatQQ', mirror);
+  return getAllTagsFromMirror('XiaoNuoNai', 'NapNeko', mirror);
 }
 
 export async function getLatestTag (mirror?: string): Promise<string> {
