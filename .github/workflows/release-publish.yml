@@ -247,6 +247,26 @@ jobs:
         with:
           node-version: 20.x
 
+      - name: Generate release hash
+        run: |
+          node .github/scripts/publish-release-hash.mjs \
+            --version    "${{ inputs.version }}" \
+            --shell      "./artifacts/NapCat.Shell/napcat.mjs" \
+            --framework  "./artifacts/NapCat.Framework/napcat.mjs" \
+            --file       "release.json"
+
+      - name: Prepare OneKey package
+        env:
+          ONEKEY_URL: ${{ vars.NAPCAT_ONEKEY_URL }}
+        run: |
+          cp .github/assets/NapCat.Shell.Windows.OneKey.zip NapCat.Shell.Windows.OneKey.zip
+          if [ -n "$ONEKEY_URL" ]; then
+            curl -fL --retry 3 -o NapCat.Shell.Windows.OneKey.zip "$ONEKEY_URL" || {
+              echo "::warning::OneKey 下载失败，使用仓库内置版本"
+              cp .github/assets/NapCat.Shell.Windows.OneKey.zip NapCat.Shell.Windows.OneKey.zip
+            }
+          fi
+
       - name: Generate release note
         env:
           CURRENT_TAG: ${{ inputs.version }}
@@ -262,6 +282,8 @@ jobs:
             NapCat.Shell.Windows.Node.zip
             NapCat.Framework.zip
             NapCat.Shell.zip
+            NapCat.Shell.Windows.OneKey.zip
+            release.json
           draft: false
 
       - name: Setup pnpm
@@ -294,3 +316,42 @@ jobs:
           --header "Authorization: Bearer $APIFOX_TOKEN" \
           --header 'Content-Type: application/json' \
           --data-binary @apifox_payload.json
+
+      - name: Publish release hash to external repo (optional)
+        env:
+          GH_TOKEN: ${{ secrets.NAPCAT_BUILD }}
+          HASH_REPO: XiaoNuoNai/napcat-release-hash
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::未配置 NAPCAT_BUILD，跳过外部 hash 仓库；release.json 已随 Release 发布"
+            exit 0
+          fi
+          if ! curl -sf -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$HASH_REPO" >/dev/null; then
+            echo "::warning::$HASH_REPO 不存在，跳过外部 hash 仓库；release.json 已随 Release 发布"
+            exit 0
+          fi
+          gh auth setup-git
+          gh repo clone "$HASH_REPO" hash-repo
+          cp release.json hash-repo/release.json
+          cd hash-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add release.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update release hash for ${{ inputs.version }}"
+            git push origin HEAD:main || git push origin HEAD:master
+          fi
+
+      - name: Trigger downstream release workflows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "Triggering release-downstream workflow with tag_name=${VERSION}"
+          curl -f -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            https://api.github.com/repos/${{ github.repository }}/actions/workflows/release-downstream.yml/dispatches \
+            -d "{\"ref\":\"main\",\"inputs\":{\"tag_name\":\"${VERSION}\"}}"
