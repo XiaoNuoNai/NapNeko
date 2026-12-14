@@ -22,3 +22,5 @@ guild1.db-wal
 guild1.db-shm
 packages/napcat-develop/config/.env
 .claude
+# Docs lockfile (root pattern above ignores all pnpm-lock.yaml)
+!docs/pnpm-lock.yaml
