@@ -1,11 +1,11 @@
-<img src="NapCat.png" width = "305" height = "411" alt="NapCat" align=right />
-<div align="center">
-
 # NapCat
 
-_Modern protocol-side framework implemented based on NTQQ._
+ <img src="NapCat.png" width = "321" height = "411" alt="NapCat" align=right />
+<div align="center">
 
-> 云起兮风生，心向远方兮路未曾至.
+  _基于NTQQ实现的现代协议侧框架。_
+
+   > 云起兮风生，心向远方兮路未曾至.
 
 </div>
 
@@ -24,18 +24,15 @@ _Modern protocol-side framework implemented based on NTQQ._
   - 在低内存操作系统长时运行.
 - **Rich API Interface**
   - 完整实现了大部分标准接口.
-- **Stable and Reliable**
-  - 持续稳定的开发与维护.
 
 ## Quick Start
 
 可前往 [Release](https://github.com/XiaoNuoNai/NapNeko/releases/) 页面下载最新版本
 
-**首次使用**请务必查看如下文档看使用教程
+**首次使用**请务必查看如下文档看使用教程[Docs](https://xiaonuonai.github.io/NapNeko/)
 
-文档源码位于 [`docs/`](./docs)，使用 VitePress 构建；启用 GitHub Pages 后地址为 https://xiaonuonai.github.io/NapNeko/。
+文档源码位于 [`docs/`](./docs) 
 
-> 项目非盈利，涉及 对接问题/基础问题/下层框架问题 请自行搜索解决，本项目社区不提供此类解答。
 
 ## Link
 
