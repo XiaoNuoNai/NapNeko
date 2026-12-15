@@ -24,7 +24,7 @@ import {
   createGroupManagementRequests,
 } from '../data';
 import { NTEventWrapper } from '../helper/event';
-import { deleteGroupFiles } from '../helper/group-file';
+import { deleteGroupFiles, moveGroupFileNative, renameGroupFileNative } from '../helper/group-file';
 
 export class NTQQGroupApi {
   context: InstanceContext;
@@ -395,6 +395,28 @@ export class NTQQGroupApi {
 
   async transGroupFile (groupCode: string, fileId: string) {
     return this.context.session.getRichMediaService().transGroupFile(groupCode, fileId);
+  }
+
+  async moveGroupFile (groupCode: string, fileId: string, currentParentDirectory: string, targetParentDirectory: string, busId?: number) {
+    return moveGroupFileNative(
+      this.context.session.getRichMediaService(),
+      groupCode,
+      fileId,
+      currentParentDirectory,
+      targetParentDirectory,
+      busId
+    );
+  }
+
+  async renameGroupFile (groupCode: string, fileId: string, currentParentDirectory: string, newName: string, busId?: number) {
+    return renameGroupFileNative(
+      this.context.session.getRichMediaService(),
+      groupCode,
+      fileId,
+      currentParentDirectory,
+      newName,
+      busId
+    );
   }
 
   async addGroupEssence (groupCode: string, msgId: string) {

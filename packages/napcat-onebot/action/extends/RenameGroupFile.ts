@@ -1,6 +1,6 @@
+import { OneBotAction } from '@/napcat-onebot/action/OneBotAction';
 import { ActionName } from '@/napcat-onebot/action/router';
 import { FileNapCatOneBotUUID } from 'napcat-common/src/file-uuid';
-import { GetPacketStatusDepends } from '@/napcat-onebot/action/packet/GetPacketStatus';
 import { Static, Type } from '@sinclair/typebox';
 
 const PayloadSchema = Type.Object({
@@ -18,7 +18,7 @@ const ReturnSchema = Type.Object({
 
 type ReturnType = Static<typeof ReturnSchema>;
 
-export class RenameGroupFile extends GetPacketStatusDepends<PayloadType, ReturnType> {
+export class RenameGroupFile extends OneBotAction<PayloadType, ReturnType> {
   override actionName = ActionName.RenameGroupFile;
   override actionSummary = '重命名群文件';
   override actionTags = ['文件扩展'];
@@ -38,12 +38,24 @@ export class RenameGroupFile extends GetPacketStatusDepends<PayloadType, ReturnT
 
   async _handle (payload: PayloadType) {
     const contextMsgFile = FileNapCatOneBotUUID.decode(payload.file_id) || FileNapCatOneBotUUID.decodeModelId(payload.file_id);
-    if (contextMsgFile?.fileUUID) {
-      await this.core.apis.PacketApi.pkt.operation.RenameGroupFile(+payload.group_id, contextMsgFile.fileUUID, payload.current_parent_directory, payload.new_name);
-      return {
-        ok: true,
-      };
+    const groupCode = payload.group_id.toString();
+    const fileId = contextMsgFile?.fileId ?? contextMsgFile?.fileUUID;
+    if (!fileId) {
+      throw new Error('real fileUUID not found!');
     }
-    throw new Error('real fileUUID not found!');
+    // 消息来源 file_id 只有 fileUUID，无法直接映射到原生接口所需的 busId/fileId；
+    // 若 packet 后端可用则保留旧路径，否则尝试用 fileUUID 查询群文件信息后走原生。
+    if (!contextMsgFile?.fileId && this.core.apis.PacketApi?.packetStatus && contextMsgFile?.fileUUID) {
+      await this.core.apis.PacketApi.pkt.operation.RenameGroupFile(+payload.group_id, contextMsgFile.fileUUID, payload.current_parent_directory, payload.new_name);
+      return { ok: true };
+    }
+    await this.core.apis.GroupApi.renameGroupFile(
+      groupCode,
+      fileId,
+      payload.current_parent_directory,
+      payload.new_name,
+      contextMsgFile?.busId
+    );
+    return { ok: true };
   }
 }

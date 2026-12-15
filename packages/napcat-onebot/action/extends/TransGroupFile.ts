@@ -1,6 +1,6 @@
+import { OneBotAction } from '@/napcat-onebot/action/OneBotAction';
 import { ActionName } from '@/napcat-onebot/action/router';
 import { FileNapCatOneBotUUID } from 'napcat-common/src/file-uuid';
-import { GetPacketStatusDepends } from '@/napcat-onebot/action/packet/GetPacketStatus';
 import { Static, Type } from '@sinclair/typebox';
 
 const PayloadSchema = Type.Object({
@@ -16,7 +16,7 @@ const ReturnSchema = Type.Object({
 
 type ReturnType = Static<typeof ReturnSchema>;
 
-export class TransGroupFile extends GetPacketStatusDepends<PayloadType, ReturnType> {
+export class TransGroupFile extends OneBotAction<PayloadType, ReturnType> {
   override actionName = ActionName.TransGroupFile;
   override actionSummary = '传输群文件';
   override actionTags = ['文件扩展'];
@@ -34,8 +34,9 @@ export class TransGroupFile extends GetPacketStatusDepends<PayloadType, ReturnTy
 
   async _handle (payload: PayloadType) {
     const contextMsgFile = FileNapCatOneBotUUID.decode(payload.file_id) || FileNapCatOneBotUUID.decodeModelId(payload.file_id);
-    if (contextMsgFile?.fileUUID) {
-      const result = await this.core.apis.GroupApi.transGroupFile(payload.group_id.toString(), contextMsgFile.fileUUID);
+    const fileId = contextMsgFile?.fileId ?? contextMsgFile?.fileUUID;
+    if (fileId) {
+      const result = await this.core.apis.GroupApi.transGroupFile(payload.group_id.toString(), fileId);
       if (result.transGroupFileResult.result.retCode === 0) {
         return {
           ok: true,
