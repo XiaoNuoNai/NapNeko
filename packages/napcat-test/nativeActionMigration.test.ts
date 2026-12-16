@@ -2,11 +2,13 @@
 import '../napcat-onebot/action/stream/StreamBasic';
 import { describe, expect, test, vi } from 'vitest';
 import { FileNapCatOneBotUUID } from '../napcat-common/src/file-uuid';
+import { GetAiCharacters } from '../napcat-onebot/action/extends/GetAiCharacters';
 import { GetUserStatus } from '../napcat-onebot/action/extends/GetUserStatus';
 import { MoveGroupFile } from '../napcat-onebot/action/extends/MoveGroupFile';
 import { RenameGroupFile } from '../napcat-onebot/action/extends/RenameGroupFile';
 import { TransGroupFile } from '../napcat-onebot/action/extends/TransGroupFile';
 import { moveGroupFileNative, renameGroupFileNative, resolveGroupFileTarget } from '../napcat-core/helper/group-file';
+import { listAllAIVoicesNative } from '../napcat-core/helper/ai-voice';
 
 function groupFileId (fileId = 'file-1', busId = 7): string {
   return FileNapCatOneBotUUID.encodeGroupFile(
@@ -54,6 +56,54 @@ describe('native action migration', () => {
       new_name: 'new.jpg',
     })).resolves.toEqual({ ok: true });
     expect(renameGroupFile).toHaveBeenCalledExactlyOnceWith('123', 'file-1', '/cur', 'new.jpg', 7);
+  });
+
+  test('get_ai_characters uses native listAllAIVoice and maps response fields', async () => {
+    const listAllAIVoices = vi.fn().mockResolvedValue([
+      {
+        categoryName: '推荐',
+        voiceList: [
+          {
+            voiceId: 'voice-1',
+            displayName: '角色一',
+            exampleUrl: 'https://example.com/voice.wav',
+          },
+        ],
+      },
+    ]);
+    const core = { apis: { GroupApi: { listAllAIVoices } } };
+    const action = new GetAiCharacters(undefined as never, core as never);
+
+    await expect(action._handle({ group_id: '123', chat_type: '1' })).resolves.toEqual([
+      {
+        type: '推荐',
+        characters: [
+          {
+            character_id: 'voice-1',
+            character_name: '角色一',
+            preview_url: 'https://example.com/voice.wav',
+          },
+        ],
+      },
+    ]);
+    expect(listAllAIVoices).toHaveBeenCalledExactlyOnceWith('123', 1);
+  });
+
+  test('listAllAIVoicesNative validates native response', async () => {
+    const service = {
+      listAllAIVoice: vi.fn().mockResolvedValue({
+        errCode: 0,
+        rsp: { voiceMap: [{ categoryName: '古风', voiceList: [] }] },
+      }),
+    };
+
+    await expect(listAllAIVoicesNative(service as never, '123', 1)).resolves.toEqual([
+      { categoryName: '古风', voiceList: [] },
+    ]);
+    expect(service.listAllAIVoice).toHaveBeenCalledExactlyOnceWith({ groupCode: '123', chatType: 1 });
+
+    service.listAllAIVoice.mockResolvedValueOnce({ errCode: 2, errMsg: 'system error!' });
+    await expect(listAllAIVoicesNative(service as never, '123', 1)).rejects.toThrow('system error!');
   });
 
   test('get_user_status uses native profile status', async () => {

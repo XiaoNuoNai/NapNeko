@@ -1,5 +1,5 @@
 import { ActionName } from '@/napcat-onebot/action/router';
-import { GetPacketStatusDepends } from '@/napcat-onebot/action/packet/GetPacketStatus';
+import { OneBotAction } from '@/napcat-onebot/action/OneBotAction';
 import { Type, Static } from '@sinclair/typebox';
 
 import { ExtendsActionsExamples } from '../example/ExtendsActionsExamples';
@@ -28,7 +28,7 @@ const ReturnSchema = Type.Array(
 
 type ReturnType = Static<typeof ReturnSchema>;
 
-export class GetAiCharacters extends GetPacketStatusDepends<PayloadType, ReturnType> {
+export class GetAiCharacters extends OneBotAction<PayloadType, ReturnType> {
   override actionName = ActionName.GetAiCharacters;
   override payloadSchema = PayloadSchema;
   override returnSchema = ReturnSchema;
@@ -40,14 +40,32 @@ export class GetAiCharacters extends GetPacketStatusDepends<PayloadType, ReturnT
 
   async _handle (payload: PayloadType) {
     const chatTypeNum = Number(payload.chat_type);
-    const rawList = await this.core.apis.PacketApi.pkt.operation.FetchAiVoiceList(+payload.group_id, chatTypeNum);
-    return rawList?.map((item) => ({
-      type: item.category,
-      characters: item.voices.map((voice) => ({
-        character_id: voice.voiceId,
-        character_name: voice.voiceDisplayName,
-        preview_url: voice.voiceExampleUrl,
-      })),
-    })) ?? [];
+    let nativeError: unknown;
+    try {
+      const rawList = await this.core.apis.GroupApi.listAllAIVoices(payload.group_id.toString(), chatTypeNum);
+      return rawList.map((item) => ({
+        type: item.categoryName,
+        characters: item.voiceList.map((voice) => ({
+          character_id: voice.voiceId,
+          character_name: voice.displayName,
+          preview_url: voice.exampleUrl,
+        })),
+      }));
+    } catch (e) {
+      nativeError = e;
+      this.core.context?.logger?.logWarn?.('获取AI角色列表原生接口失败，尝试协议回退:', e);
+    }
+    if (this.core.apis.PacketApi?.packetStatus) {
+      const rawList = await this.core.apis.PacketApi.pkt.operation.FetchAiVoiceList(+payload.group_id, chatTypeNum);
+      return rawList?.map((item) => ({
+        type: item.category,
+        characters: item.voices.map((voice) => ({
+          character_id: voice.voiceId,
+          character_name: voice.voiceDisplayName,
+          preview_url: voice.voiceExampleUrl,
+        })),
+      })) ?? [];
+    }
+    throw nativeError instanceof Error ? nativeError : new Error('无法获取AI角色列表');
   }
 }

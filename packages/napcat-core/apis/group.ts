@@ -25,6 +25,7 @@ import {
 } from '../data';
 import { NTEventWrapper } from '../helper/event';
 import { deleteGroupFiles, moveGroupFileNative, renameGroupFileNative } from '../helper/group-file';
+import { listAllAIVoicesNative } from '../helper/ai-voice';
 
 export class NTQQGroupApi {
   context: InstanceContext;
@@ -395,6 +396,10 @@ export class NTQQGroupApi {
 
   async transGroupFile (groupCode: string, fileId: string) {
     return this.context.session.getRichMediaService().transGroupFile(groupCode, fileId);
+  }
+
+  async listAllAIVoices (groupCode: string, chatType: number) {
+    return listAllAIVoicesNative(this.context.session.getGroupService(), groupCode, chatType);
   }
 
   async moveGroupFile (groupCode: string, fileId: string, currentParentDirectory: string, targetParentDirectory: string, busId?: number) {
