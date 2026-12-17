@@ -2,6 +2,7 @@ import { ActionName } from '@/napcat-onebot/action/router';
 import { GetPacketStatusDepends } from '@/napcat-onebot/action/packet/GetPacketStatus';
 import { AIVoiceChatType } from 'napcat-core/packet/entities/aiChat';
 import { Static, Type } from '@sinclair/typebox';
+import { withAiVoiceLock } from './aiVoiceHelper';
 
 const PayloadSchema = Type.Object({
   character: Type.String({ description: '角色ID' }),
@@ -31,10 +32,13 @@ export class GetAiRecord extends GetPacketStatusDepends<PayloadType, ReturnType>
   override returnExample = 'http://example.com/ai_voice.silk';
 
   async _handle (payload: PayloadType) {
-    const rawRsp = await this.core.apis.PacketApi.pkt.operation.GetAiVoice(+payload.group_id, payload.character, payload.text, AIVoiceChatType.Sound);
-    if (!rawRsp.msgInfoBody[0]) {
-      throw new Error('No voice data');
-    }
-    return await this.core.apis.PacketApi.pkt.operation.GetGroupPttUrl(+payload.group_id, rawRsp.msgInfoBody[0].index);
+    return withAiVoiceLock(async () => {
+      const rawRsp = await this.core.apis.PacketApi.pkt.operation.GetAiVoice(+payload.group_id, payload.character, payload.text, AIVoiceChatType.Sound);
+      const index = rawRsp.msgInfoBody?.[0]?.index;
+      if (!index?.fileUuid) {
+        throw new Error('No voice data');
+      }
+      return await this.core.apis.PacketApi.pkt.operation.GetGroupPttUrl(+payload.group_id, index, 10000);
+    });
   }
 }

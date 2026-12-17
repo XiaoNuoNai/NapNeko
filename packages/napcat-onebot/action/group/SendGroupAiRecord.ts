@@ -2,6 +2,7 @@ import { ActionName } from '@/napcat-onebot/action/router';
 import { GetPacketStatusDepends } from '@/napcat-onebot/action/packet/GetPacketStatus';
 import { AIVoiceChatType } from 'napcat-core/packet/entities/aiChat';
 import { Static, Type } from '@sinclair/typebox';
+import { watchOwnGroupVoice, withAiVoiceLock } from './aiVoiceHelper';
 
 const PayloadSchema = Type.Object({
   character: Type.String({ description: '角色ID' }),
@@ -33,9 +34,20 @@ export class SendGroupAiRecord extends GetPacketStatusDepends<PayloadType, Retur
   override returnExample = {};
 
   async _handle (payload: PayloadType) {
-    await this.core.apis.PacketApi.pkt.operation.GetAiVoice(+payload.group_id, payload.character, payload.text, AIVoiceChatType.Sound);
-    return {
-      message_id: 0,  // can't get message_id from GetAiVoice
-    };
+    return withAiVoiceLock(async () => {
+      const watcher = watchOwnGroupVoice(this.core, payload.group_id);
+      const rawRsp = await this.core.apis.PacketApi.pkt.operation.GetAiVoice(+payload.group_id, payload.character, payload.text, AIVoiceChatType.Sound);
+      const index = rawRsp.msgInfoBody?.[0]?.index;
+      if (!index?.fileUuid) {
+        throw new Error('No voice data');
+      }
+      watcher.setTarget(index.fileUuid);
+      const messageId = await watcher.waitForReceipt();
+      if (messageId == null) {
+        this.core.context?.logger?.logWarn?.('AI语音已生成，但未在超时时间内收到群语音消息回执，返回 message_id=0');
+        return { message_id: 0 };
+      }
+      return { message_id: messageId };
+    });
   }
 }

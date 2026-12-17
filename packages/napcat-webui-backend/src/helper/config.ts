@@ -13,7 +13,7 @@ import { getRandomToken } from '../utils/url';
 // 限制尝试端口的次数，避免死循环
 // 定义配置的类型
 const WebUiConfigSchema = Type.Object({
-  host: Type.String({ default: '::' }),
+  host: Type.String({ default: '127.0.0.1' }),
   port: Type.Number({ default: 6099 }),
   token: Type.String({ default: getRandomToken(12) }),
   loginRate: Type.Number({ default: 10 }),
@@ -26,9 +26,9 @@ const WebUiConfigSchema = Type.Object({
     Type.Literal('none'),
     Type.Literal('whitelist'),
     Type.Literal('blacklist'),
-  ], { default: 'none' }),
+  ], { default: 'whitelist' }),
   // IP白名单列表
-  ipWhitelist: Type.Array(Type.String(), { default: [] }),
+  ipWhitelist: Type.Array(Type.String(), { default: ['127.0.0.1', '::1'] }),
   // IP黑名单列表
   ipBlacklist: Type.Array(Type.String(), { default: [] }),
   // 是否启用 X-Forwarded-For 获取真实IP

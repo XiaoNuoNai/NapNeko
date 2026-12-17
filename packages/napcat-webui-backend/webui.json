@@ -1,11 +1,14 @@
 {
-  "host": "0.0.0.0",
+  "host": "127.0.0.1",
   "port": 6099,
   "prefix": "",
   "token": "random",
   "loginRate": 3,
-  "accessControlMode": "none",
-  "ipWhitelist": [],
+  "accessControlMode": "whitelist",
+  "ipWhitelist": [
+    "127.0.0.1",
+    "::1"
+  ],
   "ipBlacklist": [],
   "enableXForwardedFor": false
 }

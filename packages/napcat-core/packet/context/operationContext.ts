@@ -302,20 +302,21 @@ export class PacketOperationContext {
     text: string,
     chatType: AIVoiceChatType
   ): Promise<NapProtoDecodeStructType<typeof MsgInfo>> {
-    let reqTime = 0;
-    const reqMaxTime = 30;
+    const reqMaxTime = 20;
+    const gapMs = 500;
     const sessionId = crypto.randomBytes(4).readUInt32BE(0);
-    while (true) {
-      if (reqTime >= reqMaxTime) {
-        throw new Error(`sendAiVoiceChatReq failed after ${reqMaxTime} times`);
-      }
-      reqTime++;
+    for (let reqTime = 1; reqTime <= reqMaxTime; reqTime++) {
       const req = trans.GetAiVoice.build(groupUin, voiceId, text, sessionId, chatType);
       const resp = await this.context.client.sendOidbPacket(req, true);
       const res = trans.GetAiVoice.parse(resp);
-      if (!res.msgInfo) continue;
-      return res.msgInfo;
+      if (res.msgInfo) {
+        return res.msgInfo;
+      }
+      if (reqTime < reqMaxTime) {
+        await new Promise(resolve => setTimeout(resolve, gapMs));
+      }
     }
+    throw new Error(`AI语音生成超时，已尝试 ${reqMaxTime} 次`);
   }
 
   async FetchForwardMsgRaw (resId: string) {
