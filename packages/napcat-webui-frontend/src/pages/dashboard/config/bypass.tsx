@@ -32,12 +32,12 @@ const BypassConfigCard = () => {
       setLoading(true);
       const config = await QQManager.getNapCatConfig();
       const bypass = config.bypass ?? {} as Partial<BypassOptions>;
-      setValue('hook', bypass.hook ?? false);
-      setValue('window', bypass.window ?? false);
-      setValue('module', bypass.module ?? false);
-      setValue('process', bypass.process ?? false);
-      setValue('container', bypass.container ?? false);
-      setValue('js', bypass.js ?? false);
+      setValue('hook', bypass.hook ?? true);
+      setValue('window', bypass.window ?? true);
+      setValue('module', bypass.module ?? true);
+      setValue('process', bypass.process ?? true);
+      setValue('container', bypass.container ?? true);
+      setValue('js', bypass.js ?? true);
       setValue('o3HookMode', config.o3HookMode === 1);
       if (showTip) toast.success('刷新成功');
     } catch (error) {

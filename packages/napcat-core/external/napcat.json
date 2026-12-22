@@ -5,13 +5,13 @@
   "consoleLogLevel": "info",
   "packetBackend": "auto",
   "packetServer": "",
-  "o3HookMode": 1,
+  "o3HookMode": 0,
   "bypass": {
-    "hook": false,
-    "window": false,
-    "module": false,
-    "process": false,
-    "container": false,
-    "js": false
+    "hook": true,
+    "window": true,
+    "module": true,
+    "process": true,
+    "container": true,
+    "js": true
   }
 }
