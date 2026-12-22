@@ -13,6 +13,9 @@ devconfig/*
 # macOS
 .DS_Store
 
+# Linux QQ environment shim build outputs
+packages/napcat-native/linux-shim/*.so
+
 # Build
 *.db
 checkVersion.sh

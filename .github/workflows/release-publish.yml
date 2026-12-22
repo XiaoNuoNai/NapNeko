@@ -42,6 +42,11 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 20.x
+      - name: Install Linux shim cross compiler
+        if: matrix.target.name == 'Shell'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
       - name: Build NapCat.${{ matrix.target.name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -249,6 +249,11 @@ jobs:
           version: 9
           run_install: false
 
+      - name: Install Linux shim cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
       - name: Generate Version
         id: version
         working-directory: workspace
