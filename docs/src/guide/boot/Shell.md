@@ -54,17 +54,17 @@
 
 ```bash
 curl -fL --connect-timeout 20 --max-time 1800 \
-  -o napcat.sh https://raw.githubusercontent.com/NapNeko/NapCat-Installer/main/script/install.sh &&
-bash napcat.sh --docker n --cli y --github-proxy 0
+  -o napcat.sh https://raw.githubusercontent.com/XiaoNuoNai/NapNeko/main/scripts/installer/install.sh &&
+bash napcat.sh --docker n --cli n --github-proxy 0
 ```
 
-安装后运行 `napcat` 管理服务。只安装 Shell 时使用 `--cli n`，交互安装使用 `--tui`。更新时由同一用户执行安装命令并加上 `--force`；配置和插件会保留。完整参数见 `bash napcat.sh --help`。
+安装后使用 `xvfb-run -a ~/Napcat/opt/QQ/qq --no-sandbox` 启动；快速登录可在命令末尾添加 `-q QQ号`。交互安装使用 `--tui`。更新时由同一用户执行安装命令并加上 `--force`；配置和插件会保留。完整参数见 `bash napcat.sh --help`。
 
 系统仓库未提供 Xvfb 时使用 [Docker](#docker)。另见 [手动安装](./Shell-Linux-SemiAuto.md)和 [systemd 开机启动](./Linux_startup.md)。
 
 ### 离线安装
 
-先安装系统依赖，再将脚本目标版本、对应架构的 `QQ.deb` / `QQ.rpm` 和 `NapCat.Shell.zip` 放在当前目录：
+先安装系统依赖，再将脚本目标版本（当前为 `3.2.32-52194`）、对应架构的 `QQ.deb` / `QQ.rpm` 和 `NapCat.Shell.zip` 放在当前目录：
 
 ```bash
 bash napcat.sh --docker n --cli n --github-proxy 0 --skip-deps
@@ -156,7 +156,7 @@ docker compose logs -f napcat
 在 Termux 中执行：
 
 ```bash
-curl -fL -o napcat.termux.sh https://raw.githubusercontent.com/NapNeko/NapCat-Installer/main/script/install.termux.sh &&
+curl -fL -o napcat.termux.sh https://raw.githubusercontent.com/XiaoNuoNai/NapNeko/main/scripts/installer/install.termux.sh &&
 bash napcat.termux.sh
 ```
 
