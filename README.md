@@ -1,5 +1,10 @@
 # NapCat
 
+> [!NOTE]
+> **小提示**：NapNeko 是基于 NapCat 的衍生项目，非官方项目，仅供个人学习与测试使用。
+> 若官方团队对此有任何异议，可随时联系删除处理。
+> [官方仓库](https://github.com/NapNeko/NapCatQQ)目前仍在，但已不再包含项目内容。我们怀着善意，感谢官方团队一路以来的开源与付出，祝一切顺利。
+
  <img src="NapCat.png" width = "321" height = "411" alt="NapCat" align=right />
 <div align="center">
 
